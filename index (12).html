@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Xmas Gram – Verify device</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0b2a4a;color:#fff;font-family:system-ui,sans-serif;text-align:center}
+  main{padding:24px;max-width:340px}
+  h1{margin:8px 0;font-size:24px}
+  button{width:100%;margin-top:20px;padding:15px;border:0;border-radius:14px;background:#fff;color:#0b2a4a;font-size:17px;font-weight:700}
+  p{opacity:.85;line-height:1.5}
+</style>
+</head>
+<body>
+<main>
+  <div style="font-size:56px">🎄</div>
+  <h1>Verify your device</h1>
+  <p>To stop cheating, we save a random code on this device and check whether other accounts use it. We do not read your phone number or files.</p>
+  <button id="go">✅ Verify my device</button>
+  <p id="msg"></p>
+</main>
+<script>
+  const tg = window.Telegram.WebApp;
+  tg.ready();
+  tg.expand();
+  document.getElementById("go").onclick = () => {
+    const msg = document.getElementById("msg");
+    try {
+      let id = localStorage.getItem("xg_device");
+      if (!/^[0-9a-f]{32}$/.test(id || "")) {
+        const bytes = crypto.getRandomValues(new Uint8Array(16));
+        id = Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("");
+        localStorage.setItem("xg_device", id);
+      }
+      msg.textContent = "Checking…";
+      tg.sendData(id);
+    } catch (e) {
+      msg.textContent = "Could not verify. Open this page using the button in the bot.";
+    }
+  };
+</script>
+</body>
+</html>
